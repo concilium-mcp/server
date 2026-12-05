@@ -96,7 +96,7 @@ Outras opções do `.env` (os padrões costumam servir):
 |---|---|---|
 | `KB_API_KEY` | (vazio) | a chave única do servidor — obrigatória em produção; veja o [passo 4](#4-autenticação-e-segurança) |
 | `KB_READ_ONLY_KEY` | (vazio) | chave opcional com escopo só de leitura, para integrações que só consultam; veja o [passo 4](#4-autenticação-e-segurança) |
-| `KB_AUTH_DISABLED` | `false` | `true` libera tudo sem chave — **só em desenvolvimento** |
+| `KB_AUTH_DISABLED` | `false` | `true` libera tudo sem chave — **só em desenvolvimento**: só sobe em loopback (`mcp-rag-api serve` sem `--host`) e só atende pedidos locais |
 | `KB_DOCS_ENABLED` | `false` | `true` reativa `/docs` e `/openapi.json` — **só em desenvolvimento** |
 | `KB_MAX_BODY_BYTES` | `2097152` | limite de payload HTTP (2 MB); acima disso o servidor responde `413` |
 | `CHUNK_WORDS` / `CHUNK_OVERLAP_WORDS` | 450 / 60 | tamanho dos pedaços em que os documentos são quebrados |

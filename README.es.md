@@ -95,7 +95,7 @@ Otras opciones del `.env` (los valores predeterminados suelen valer):
 | Variable | Predeterminado | Para qué |
 |---|---|---|
 | `KB_API_KEY` | (vacío) | la clave única del servidor — obligatoria en producción; ver el [paso 4](#4-autenticación) |
-| `KB_AUTH_DISABLED` | `false` | `true` permite todo sin clave — **solo en desarrollo** |
+| `KB_AUTH_DISABLED` | `false` | `true` permite todo sin clave — **solo en desarrollo**: solo arranca en loopback (`mcp-rag-api serve` sin `--host`) y solo atiende pedidos locales |
 | `CHUNK_WORDS` / `CHUNK_OVERLAP_WORDS` | 450 / 60 | tamaño de los fragmentos en los que se dividen los documentos |
 | `DUPLICATE_THRESHOLD` | 0.92 | similitud a partir de la cual `add_document` avisa de que el contenido está duplicado |
 | `LOAD_AGENT_MEMORY_LIMIT` | 15 | cuántas memorias recibe el agente al iniciar un chat |

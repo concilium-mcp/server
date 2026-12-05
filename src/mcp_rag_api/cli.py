@@ -2,9 +2,11 @@
 
 import argparse
 import asyncio
+import os
 from pathlib import Path
 
 from . import db
+from .config import get_settings
 
 
 async def _sync_agents(out_dir: Path) -> list[Path]:
@@ -47,7 +49,7 @@ def main() -> None:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     serve = sub.add_parser("serve", help="API REST + MCP (streamable HTTP em /mcp)")
-    serve.add_argument("--host", default="0.0.0.0")
+    serve.add_argument("--host", help="padrão 0.0.0.0; com KB_AUTH_DISABLED=true, 127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     serve.add_argument("--reload", action="store_true")
 
@@ -67,7 +69,11 @@ def main() -> None:
             from .logging_config import setup_logging
 
             setup_logging()
-            uvicorn.run("mcp_rag_api.main:app", host=args.host, port=args.port, reload=args.reload)
+            # auth desligada só em loopback: sem --host, escuta em 127.0.0.1; com --host público, o boot
+            # recusa (via KB_BIND_HOST, herdado também pelo --reload)
+            host = args.host or ("127.0.0.1" if get_settings().kb_auth_disabled else "0.0.0.0")
+            os.environ["KB_BIND_HOST"] = host
+            uvicorn.run("mcp_rag_api.main:app", host=host, port=args.port, reload=args.reload)
         case "stdio":
             from .mcp_server import mcp
 

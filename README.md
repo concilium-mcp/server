@@ -95,7 +95,7 @@ Other `.env` options (the defaults usually work):
 | Variable | Default | Purpose |
 |---|---|---|
 | `KB_API_KEY` | (empty) | the server's single key — required in production; see [step 4](#4-authentication) |
-| `KB_AUTH_DISABLED` | `false` | `true` allows everything without a key — **development only** |
+| `KB_AUTH_DISABLED` | `false` | `true` allows everything without a key — **development only**: starts only on loopback (`mcp-rag-api serve` without `--host`) and answers only local requests |
 | `CHUNK_WORDS` / `CHUNK_OVERLAP_WORDS` | 450 / 60 | size of the pieces documents are split into |
 | `DUPLICATE_THRESHOLD` | 0.92 | similarity at which `add_document` warns that the content is a duplicate |
 | `LOAD_AGENT_MEMORY_LIMIT` | 15 | how many memories the agent receives when starting a chat |

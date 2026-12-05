@@ -11,6 +11,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from . import db
 from .api import router
+from .auth_guard import AUTH_DISABLED_BANNER, AUTH_DISABLED_HEADER, AuthDisabledGuard, check_bind_host
 from .config import EMBEDDING_DIM, get_settings
 from .core import file_import
 from .core.embeddings import close_embedder, get_embedder
@@ -27,7 +28,7 @@ def _log_boot_summary() -> None:
     auth_mode = "DESABILITADA" if s.kb_auth_disabled else "chaves do .env (KB_API_KEY, KB_READ_ONLY_KEY opcional)"
     logger.info("boot: embedding_provider=%s embedding_dim=%d auth=%s", s.embedding_provider, EMBEDDING_DIM, auth_mode)
     if s.kb_auth_disabled:
-        logger.warning("KB_AUTH_DISABLED=true: AUTENTICAÇÃO DESLIGADA — use apenas em desenvolvimento!")
+        logger.critical(AUTH_DISABLED_BANNER)
 
 
 class RequireApiKey:
@@ -130,6 +131,8 @@ def create_app() -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         setup_logging()
+        # auth desligada só sobe declarando loopback (o AuthDisabledGuard confere o socket a cada pedido)
+        check_bind_host(get_settings().kb_auth_disabled)
         _log_boot_summary()
         if get_settings().embedding_provider == "local":
             # Pré-carrega o modelo (~2 GB) fora do caminho das requisições.
@@ -180,12 +183,16 @@ def create_app() -> FastAPI:
         logger.exception(
             "erro 500 não tratado (request_id=%s) em %s %s: %s", request_id, request.method, request.url.path, exc
         )
-        headers = {"X-Request-Id": request_id} if request_id else None
+        headers = {"X-Request-Id": request_id} if request_id else {}
+        if get_settings().kb_auth_disabled:
+            headers[AUTH_DISABLED_HEADER] = "true"  # este handler fica fora do AuthDisabledGuard
         return JSONResponse(status_code=500, content={"detail": "Erro interno do servidor."}, headers=headers)
 
     # RequestId por último: é o mais externo da pilha (recebe até os 413 do LimitBodySize).
     app.add_middleware(LimitBodySize)
     app.add_middleware(RequestIdMiddleware)
+    # Guard por último: o mais externo dos nossos (o ServerErrorMiddleware do Starlette fica por fora).
+    app.add_middleware(AuthDisabledGuard, auth_disabled=lambda: get_settings().kb_auth_disabled)
     # Montado por último: as rotas REST têm prioridade; /mcp cai no app do MCP.
     app.mount("/", RequireApiKey(mcp_http))
     return app
